@@ -1,0 +1,45 @@
+{
+  "app": {
+    "name": "SeaFlow AI",
+    "tagline": "AI-Powered Seafood Procurement & Supplier Intelligence",
+    "demoBanner": "Demo Mode Active: Displayed data is sample data and does not represent live external searches or sent emails."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "suppliers": "Suppliers",
+    "requests": "Purchase Requests",
+    "research": "Supplier Research",
+    "analysis": "Price Analysis",
+    "assistant": "AI Assistant",
+    "automation": "Automation Center",
+    "activity": "Activity Logs",
+    "settings": "Settings",
+    "logout": "Logout"
+  },
+  "auth": {
+    "title": "Sign in to SeaFlow AI",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign In",
+    "loading": "Signing in..."
+  },
+  "dashboard": {
+    "totalSuppliers": "Total Suppliers",
+    "purchaseRequests": "Purchase Requests",
+    "quotations": "Quotations",
+    "aiAgents": "AI Executions",
+    "automations": "Automations",
+    "recentActivity": "Recent Activity",
+    "recentRequests": "Recent Purchase Requests",
+    "supplierDistribution": "Suppliers by Country"
+  },
+  "common": {
+    "loading": "Loading...",
+    "empty": "No data available",
+    "error": "An error occurred while loading data",
+    "save": "Save",
+    "cancel": "Cancel",
+    "search": "Search...",
+    "demoBadge": "Demo Data"
+  }
+}

@@ -1,0 +1,438 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  PROCUREMENT_MANAGER
+  EMPLOYEE
+}
+
+enum SupplierStatus {
+  DISCOVERED
+  UNVERIFIED
+  CONTACTED
+  RESPONDED
+  QUALIFIED
+  REJECTED
+}
+
+enum PurchaseRequestStatus {
+  DRAFT
+  OPEN
+  RESEARCHING
+  QUOTED
+  ANALYZING
+  COMPLETED
+  ARCHIVED
+}
+
+enum ExecutionStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum AgentType {
+  SUPPLIER_RESEARCH
+  SUPPLIER_ANALYSIS
+  COMMUNICATION
+}
+
+enum DraftStatus {
+  DRAFT
+  APPROVED
+  SENT
+  FAILED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String?
+  fullName     String
+  avatarUrl    String?
+  locale       String   @default("ar")
+  supabaseId   String?  @unique
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships      OrganizationMember[]
+  purchaseRequests PurchaseRequest[]
+  aiExecutions     AIExecution[]
+  aiDrafts         AIDraft[]
+  activityLogs     ActivityLog[]
+  notifications    Notification[]
+
+  @@index([email])
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  country   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members          OrganizationMember[]
+  suppliers        Supplier[]
+  purchaseRequests PurchaseRequest[]
+  researches       SupplierResearch[]
+  quotations       Quotation[]
+  analyses         SupplierAnalysis[]
+  aiExecutions     AIExecution[]
+  aiDrafts         AIDraft[]
+  workflows        WorkflowExecution[]
+  activityLogs     ActivityLog[]
+  integrations     IntegrationConfiguration[]
+  notifications    Notification[]
+}
+
+model OrganizationMember {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String
+  role           UserRole @default(EMPLOYEE)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+}
+
+model Supplier {
+  id                 String         @id @default(cuid())
+  organizationId     String
+  companyName        String
+  normalizedName     String
+  country            String
+  website            String?
+  email              String?
+  phone              String?
+  productCategory    String
+  productDescription String?
+  status             SupplierStatus @default(DISCOVERED)
+  sourceUrl          String?
+  sourceTitle        String?
+  discoveryDate      DateTime?
+  confidenceNotes    String?
+  notes              String?
+  isDemo             Boolean        @default(false)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contacts        SupplierContact[]
+  quotations      Quotation[]
+  aiDrafts        AIDraft[]
+  researchResults ResearchResult[]
+
+  @@index([organizationId, status])
+  @@index([organizationId, country])
+  @@index([normalizedName])
+}
+
+model SupplierContact {
+  id         String   @id @default(cuid())
+  supplierId String
+  name       String
+  role       String?
+  email      String?
+  phone      String?
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@index([supplierId])
+}
+
+model PurchaseRequest {
+  id                   String                @id @default(cuid())
+  organizationId       String
+  createdById          String
+  title                String
+  productName          String
+  productCategory      String
+  quantity             Float
+  unit                 String                @default("KG")
+  targetCountries      String[]
+  budget               Float
+  currency             String                @default("USD")
+  specifications       String?
+  shippingRequirements String?
+  additionalNotes      String?
+  status               PurchaseRequestStatus @default(OPEN)
+  isDemo               Boolean               @default(false)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User                @relation(fields: [createdById], references: [id])
+  researches   SupplierResearch[]
+  quotations   Quotation[]
+  analyses     SupplierAnalysis[]
+  aiExecutions AIExecution[]
+  aiDrafts     AIDraft[]
+  workflows    WorkflowExecution[]
+
+  @@index([organizationId, status])
+  @@index([createdById])
+}
+
+model SupplierResearch {
+  id                String          @id @default(cuid())
+  organizationId    String
+  purchaseRequestId String
+  targetCountries   String[]
+  searchQueries     String[]
+  status            ExecutionStatus @default(PENDING)
+  summaryAr         String?
+  errorMessage      String?
+  isDemo            Boolean         @default(false)
+  startedAt         DateTime?
+  completedAt       DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  purchaseRequest PurchaseRequest  @relation(fields: [purchaseRequestId], references: [id], onDelete: Cascade)
+  results         ResearchResult[]
+
+  @@index([organizationId, purchaseRequestId])
+}
+
+model ResearchResult {
+  id                 String    @id @default(cuid())
+  researchId         String
+  supplierId         String?
+  companyName        String
+  country            String
+  website            String?
+  email              String?
+  productCategory    String
+  productDescription String?
+  sourceUrl          String
+  sourceTitle        String
+  publishedDate      DateTime?
+  verificationStatus String    @default("UNVERIFIED")
+  confidenceNotes    String?
+  isSaved            Boolean   @default(false)
+  isRejected         Boolean   @default(false)
+  rawPayload         Json?
+  createdAt          DateTime  @default(now())
+
+  research SupplierResearch @relation(fields: [researchId], references: [id], onDelete: Cascade)
+  supplier Supplier?        @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+
+  @@index([researchId])
+}
+
+model Quotation {
+  id                String   @id @default(cuid())
+  organizationId    String
+  purchaseRequestId String
+  supplierId        String
+  pricePerUnit      Float
+  totalPrice        Float
+  currency          String   @default("USD")
+  availableQuantity Float
+  unit              String   @default("KG")
+  shippingTerms     String?
+  deliveryDays      Int?
+  paymentTerms      String?
+  certificates      String[]
+  specifications    String?
+  notes             String?
+  isDemo            Boolean  @default(false)
+  receivedAt        DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  purchaseRequest PurchaseRequest @relation(fields: [purchaseRequestId], references: [id], onDelete: Cascade)
+  supplier        Supplier        @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  items           QuotationItem[]
+
+  @@index([organizationId, purchaseRequestId])
+  @@index([supplierId])
+}
+
+model QuotationItem {
+  id          String   @id @default(cuid())
+  quotationId String
+  description String
+  quantity    Float
+  unit        String   @default("KG")
+  unitPrice   Float
+  totalPrice  Float
+  createdAt   DateTime @default(now())
+
+  quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  @@index([quotationId])
+}
+
+model SupplierAnalysis {
+  id                  String          @id @default(cuid())
+  organizationId      String
+  purchaseRequestId   String
+  status              ExecutionStatus @default(PENDING)
+  comparisonTable     Json?
+  lowestPriceSupplier String?
+  bestMatchSupplier   String?
+  recommendationAr    String?
+  explanationAr       String?
+  missingInfo         String[]
+  riskIndicators      String[]
+  isDemo              Boolean         @default(false)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  purchaseRequest PurchaseRequest @relation(fields: [purchaseRequestId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, purchaseRequestId])
+}
+
+model AIExecution {
+  id                String          @id @default(cuid())
+  organizationId    String
+  userId            String?
+  purchaseRequestId String?
+  agentType         AgentType
+  promptVersion     String
+  provider          String
+  model             String
+  status            ExecutionStatus @default(PENDING)
+  inputPayload      Json?
+  outputPayload     Json?
+  toolCallsSummary  Json?
+  tokensUsed        Int?
+  durationMs        Int?
+  errorMessage      String?
+  isDemo            Boolean         @default(false)
+  startedAt         DateTime        @default(now())
+  completedAt       DateTime?
+  createdAt         DateTime        @default(now())
+
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user            User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  purchaseRequest PurchaseRequest? @relation(fields: [purchaseRequestId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, agentType, status])
+}
+
+model AIDraft {
+  id                String      @id @default(cuid())
+  organizationId    String
+  purchaseRequestId String?
+  supplierId        String?
+  createdById       String?
+  draftType         String      @default("RFQ")
+  subject           String
+  body              String
+  arabicSummary     String?
+  status            DraftStatus @default(DRAFT)
+  approvedBy        String?
+  approvedAt        DateTime?
+  sentAt            DateTime?
+  isDemo            Boolean     @default(false)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  purchaseRequest PurchaseRequest? @relation(fields: [purchaseRequestId], references: [id], onDelete: SetNull)
+  supplier        Supplier?        @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  createdBy       User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status])
+}
+
+model WorkflowExecution {
+  id                String          @id @default(cuid())
+  organizationId    String
+  purchaseRequestId String?
+  workflowName      String
+  externalRunId     String?
+  idempotencyKey    String          @unique
+  status            ExecutionStatus @default(PENDING)
+  triggerSource     String          @default("BACKEND")
+  steps             Json?
+  errorMessage      String?
+  startedAt         DateTime        @default(now())
+  completedAt       DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  purchaseRequest PurchaseRequest? @relation(fields: [purchaseRequestId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status])
+}
+
+model ActivityLog {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String?
+  action         String
+  entityType     String
+  entityId       String?
+  executionId    String?
+  level          String   @default("INFO")
+  message        String
+  metadata       Json?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+}
+
+model IntegrationConfiguration {
+  id             String   @id @default(cuid())
+  organizationId String
+  aiProvider     String   @default("openai")
+  aiModel        String   @default("gpt-4o-mini")
+  demoMode       Boolean  @default(true)
+  n8nEnabled     Boolean  @default(false)
+  emailEnabled   Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId])
+}
+
+model Notification {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String?
+  title          String
+  message        String
+  type           String   @default("INFO")
+  isRead         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, isRead])
+}

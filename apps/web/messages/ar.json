@@ -1,0 +1,45 @@
+{
+  "app": {
+    "name": "SeaFlow AI",
+    "tagline": "منصة المشتريات البحرية الذكية واستخبارات الموردين",
+    "demoBanner": "وضع العرض التجريبي (Demo Mode): البيانات المعروضة تجريبية ولا تمثل عمليات بحث أو مراسلات فعلية."
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "suppliers": "إدارة الموردين",
+    "requests": "طلبات الشراء",
+    "research": "بحث الموردين",
+    "analysis": "تحليل الأسعار",
+    "assistant": "المساعد الذكي",
+    "automation": "مركز الأتمتة",
+    "activity": "سجل الأنشطة",
+    "settings": "الإعدادات",
+    "logout": "تسجيل الخروج"
+  },
+  "auth": {
+    "title": "تسجيل الدخول إلى SeaFlow AI",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "submit": "دخول",
+    "loading": "جاري التحقق..."
+  },
+  "dashboard": {
+    "totalSuppliers": "إجمالي الموردين",
+    "purchaseRequests": "طلبات الشراء",
+    "quotations": "عروض الأسعار",
+    "aiAgents": "تنفيذات الوكلاء",
+    "automations": "عمليات الأتمتة",
+    "recentActivity": "آخر الأنشطة",
+    "recentRequests": "أحدث طلبات الشراء",
+    "supplierDistribution": "توزيع الموردين حسب الدولة"
+  },
+  "common": {
+    "loading": "جاري التحميل...",
+    "empty": "لا توجد بيانات متاحة حالياً",
+    "error": "حدث خطأ أثناء جلب البيانات",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "search": "بحث...",
+    "demoBadge": "بيانات تجريبية"
+  }
+}

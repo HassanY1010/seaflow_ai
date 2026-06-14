@@ -1,0 +1,21 @@
+{
+  "name": "seaflow-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SeaFlow AI - Intelligent Seafood Procurement & Supplier Intelligence Platform",
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "dev:api": "pnpm --filter @seaflow/api dev",
+    "dev:web": "pnpm --filter @seaflow/web dev",
+    "build": "pnpm --filter @seaflow/api build && pnpm --filter @seaflow/web build",
+    "test": "pnpm --filter @seaflow/api test",
+    "test:e2e": "pnpm --filter @seaflow/web test:e2e",
+    "db:generate": "pnpm --filter @seaflow/api db:generate",
+    "db:migrate": "pnpm --filter @seaflow/api db:migrate",
+    "db:seed": "pnpm --filter @seaflow/api db:seed"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

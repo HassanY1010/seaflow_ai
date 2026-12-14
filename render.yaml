@@ -52,8 +52,8 @@ services:
     name: seaflow-n8n
     runtime: node
     plan: free
-    buildCommand: npm install -g n8n@2.50.10
-    startCommand: n8n start
+    buildCommand: npm install --prefix $HOME/n8n-app n8n@2.50.10
+    startCommand: $HOME/n8n-app/node_modules/.bin/n8n start
     envVars:
       - key: NODE_VERSION
         value: 24.24.0

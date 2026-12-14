@@ -50,13 +50,21 @@ services:
 
   - type: web
     name: seaflow-n8n
-    runtime: image
+    runtime: node
     plan: free
-    image:
-      url: docker.n8n.io/n8nio/n8n:latest
+    buildCommand: npm install -g n8n@2.50.10
+    startCommand: n8n start
     envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: PORT
+        value: 5678
       - key: N8N_PORT
         value: 5678
+      - key: N8N_LISTEN_ADDRESS
+        value: 0.0.0.0
+      - key: N8N_PROXY_HOPS
+        value: 1
       - key: N8N_PROTOCOL
         value: https
       - key: N8N_HOST

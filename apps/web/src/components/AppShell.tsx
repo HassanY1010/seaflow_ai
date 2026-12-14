@@ -18,9 +18,13 @@ import {
   X,
   Globe,
   Anchor,
+  Bell,
+  Check,
+  User as UserIcon,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { clearToken, getToken } from '@/lib/api';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiFetch, clearToken, getToken } from '@/lib/api';
 
 const navItems = [
   { href: '/', key: 'dashboard', icon: LayoutDashboard },
@@ -34,14 +38,22 @@ const navItems = [
   { href: '/settings', key: 'settings', icon: Settings },
 ];
 
-export function AppShell({ children, isDemo = true }: { children: React.ReactNode; isDemo?: boolean }) {
+export function AppShell({
+  children,
+  isDemo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true',
+}: {
+  children: React.ReactNode;
+  isDemo?: boolean;
+}) {
   const t = useTranslations();
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
 
   useEffect(() => {
     if (!getToken() && pathname !== '/login') {
@@ -51,8 +63,41 @@ export function AppShell({ children, isDemo = true }: { children: React.ReactNod
     setAuthChecked(true);
   }, [pathname, router]);
 
+  const { data: meData } = useQuery({
+    queryKey: ['auth-me'],
+    queryFn: () =>
+      apiFetch<{ fullName: string; email: string; organization?: { name: string } }>('/auth/me'),
+    enabled: authChecked && Boolean(getToken()),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const { data: notifData } = useQuery({
+    queryKey: ['dashboard-notifications'],
+    queryFn: () =>
+      apiFetch<{
+        items: Array<{ id: string; title: string; message: string; isRead: boolean; createdAt: string }>;
+        unreadCount: number;
+      }>('/dashboard/notifications'),
+    enabled: authChecked && Boolean(getToken()),
+    staleTime: 30 * 1000,
+  });
+
+  const markReadMutation = useMutation({
+    mutationFn: (id: string) => apiFetch(`/dashboard/notifications/${id}/read`, { method: 'PATCH' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dashboard-notifications'] });
+    },
+  });
+
   if (!authChecked && pathname !== '/login') {
-    return null;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-bg">
+        <div className="flex flex-col items-center gap-3">
+          <Anchor className="w-8 h-8 text-primary animate-pulse" />
+          <p className="text-sm text-muted">{t('common.loading')}</p>
+        </div>
+      </div>
+    );
   }
 
   const toggleLocale = () => {
@@ -175,7 +220,72 @@ export function AppShell({ children, isDemo = true }: { children: React.ReactNod
             <h1 className="text-sm sm:text-base font-semibold text-navy truncate">{t('app.tagline')}</h1>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Notifications Bell */}
+            <div className="relative">
+              <button
+                onClick={() => setNotifOpen((prev) => !prev)}
+                className="relative p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+                aria-label={t('dashboard.notifications')}
+              >
+                <Bell className="w-4 h-4 text-navy" />
+                {(notifData?.unreadCount ?? 0) > 0 && (
+                  <span className="absolute -top-1 -end-1 min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-white text-[10px] font-bold flex items-center justify-center">
+                    {notifData!.unreadCount > 9 ? '9+' : notifData!.unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="absolute end-0 mt-2 w-80 bg-surface rounded-xl border border-gray-200 shadow-lg z-50 overflow-hidden">
+                  <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+                    <span className="text-sm font-semibold text-navy">{t('dashboard.notifications')}</span>
+                    <span className="text-xs text-muted">{notifData?.unreadCount ?? 0}</span>
+                  </div>
+                  <div className="max-h-72 overflow-y-auto divide-y divide-gray-100">
+                    {notifData?.items?.length ? (
+                      notifData.items.map((n) => (
+                        <div
+                          key={n.id}
+                          className={`p-3 text-xs flex items-start justify-between gap-2 ${
+                            n.isRead ? 'bg-surface text-muted' : 'bg-primary/5 text-ink'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <p className="font-semibold text-navy truncate">{n.title}</p>
+                            <p className="mt-0.5 line-clamp-2">{n.message}</p>
+                          </div>
+                          {!n.isRead && (
+                            <button
+                              onClick={() => markReadMutation.mutate(n.id)}
+                              className="p-1 rounded hover:bg-primary/10 text-primary shrink-0"
+                              title={t('dashboard.markRead')}
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      ))
+                    ) : (
+                      <div className="p-6 text-center text-xs text-muted">{t('common.empty')}</div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {meData && (
+              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-bg border border-gray-200 text-xs">
+                <UserIcon className="w-3.5 h-3.5 text-primary shrink-0" />
+                <div className="leading-tight">
+                  <p className="font-semibold text-navy truncate max-w-[120px]">{meData.fullName}</p>
+                  {meData.organization?.name && (
+                    <p className="text-[10px] text-muted truncate max-w-[120px]">{meData.organization.name}</p>
+                  )}
+                </div>
+              </div>
+            )}
+
             <button
               onClick={toggleLocale}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium hover:bg-gray-50"

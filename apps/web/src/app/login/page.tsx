@@ -9,8 +9,8 @@ import { apiFetch, setToken } from '@/lib/api';
 export default function LoginPage() {
   const t = useTranslations();
   const router = useRouter();
-  const [email, setEmail] = useState('admin@seaflow.ai');
-  const [password, setPassword] = useState('SeaFlow2026!');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');

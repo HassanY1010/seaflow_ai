@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { AgentType, ExecutionStatus } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { AuditLogService } from '../../common/services/audit-log.service';
 import { AiProviderService } from '../integrations/ai-provider.service';
 import { SupplierResearchAgent } from './agents/supplier-research.agent';
 import { SupplierAnalysisAgent } from './agents/supplier-analysis.agent';
@@ -14,6 +15,7 @@ export class AiOrchestratorService {
     private readonly researchAgent: SupplierResearchAgent,
     private readonly analysisAgent: SupplierAnalysisAgent,
     private readonly communicationAgent: CommunicationAgent,
+    private readonly auditLog?: AuditLogService,
   ) {}
 
   async runResearchAgent(organizationId: string, userId: string, purchaseRequestId: string) {
@@ -40,6 +42,16 @@ export class AiOrchestratorService {
     });
 
     try {
+      await this.auditLog?.record({
+        organizationId,
+        userId,
+        action: 'SUPPLIER_RESEARCH_STARTED',
+        entityType: 'AIExecution',
+        entityId: execution.id,
+        executionId: execution.id,
+        message: 'بدء تنفيذ وكيل البحث عن الموردين',
+        metadata: { purchaseRequestId },
+      });
       const { output, isDemo, queries } = await this.researchAgent.run({
         productName: pr.productName,
         quantity: pr.quantity,
@@ -88,6 +100,17 @@ export class AiOrchestratorService {
         },
       });
 
+      await this.auditLog?.record({
+        organizationId,
+        userId,
+        action: 'SUPPLIER_RESEARCH_COMPLETED',
+        entityType: 'AIExecution',
+        entityId: execution.id,
+        executionId: execution.id,
+        message: 'اكتمل تنفيذ وكيل البحث عن الموردين',
+        metadata: { purchaseRequestId, isDemo, durationMs },
+      });
+
       return { executionId: execution.id, research, isDemo };
     } catch (error) {
       await this.prisma.aIExecution.update({
@@ -98,6 +121,17 @@ export class AiOrchestratorService {
           durationMs: Date.now() - startTime,
           completedAt: new Date(),
         },
+      });
+      await this.auditLog?.record({
+        organizationId,
+        userId,
+        action: 'SUPPLIER_RESEARCH_FAILED',
+        entityType: 'AIExecution',
+        entityId: execution.id,
+        executionId: execution.id,
+        level: 'ERROR',
+        message: 'فشل تنفيذ وكيل البحث عن الموردين',
+        metadata: { purchaseRequestId },
       });
       throw error;
     }
@@ -127,6 +161,16 @@ export class AiOrchestratorService {
     });
 
     try {
+      await this.auditLog?.record({
+        organizationId,
+        userId,
+        action: 'SUPPLIER_ANALYSIS_STARTED',
+        entityType: 'AIExecution',
+        entityId: execution.id,
+        executionId: execution.id,
+        message: 'بدء تنفيذ وكيل تحليل الموردين',
+        metadata: { purchaseRequestId },
+      });
       const quotationsInput = pr.quotations.map((q) => ({
         supplierName: q.supplier.companyName,
         pricePerUnit: q.pricePerUnit,
@@ -173,6 +217,17 @@ export class AiOrchestratorService {
         },
       });
 
+      await this.auditLog?.record({
+        organizationId,
+        userId,
+        action: 'SUPPLIER_ANALYSIS_COMPLETED',
+        entityType: 'AIExecution',
+        entityId: execution.id,
+        executionId: execution.id,
+        message: 'اكتمل تنفيذ وكيل تحليل الموردين',
+        metadata: { purchaseRequestId, isDemo },
+      });
+
       return { executionId: execution.id, analysis, isDemo };
     } catch (error) {
       await this.prisma.aIExecution.update({
@@ -183,6 +238,17 @@ export class AiOrchestratorService {
           durationMs: Date.now() - startTime,
           completedAt: new Date(),
         },
+      });
+      await this.auditLog?.record({
+        organizationId,
+        userId,
+        action: 'SUPPLIER_ANALYSIS_FAILED',
+        entityType: 'AIExecution',
+        entityId: execution.id,
+        executionId: execution.id,
+        level: 'ERROR',
+        message: 'فشل تنفيذ وكيل تحليل الموردين',
+        metadata: { purchaseRequestId },
       });
       throw error;
     }
@@ -255,6 +321,17 @@ export class AiOrchestratorService {
         },
       });
 
+      await this.auditLog?.record({
+        organizationId,
+        userId,
+        action: 'COMMUNICATION_DRAFT_CREATED',
+        entityType: 'AIExecution',
+        entityId: execution.id,
+        executionId: execution.id,
+        message: 'تم إنشاء مسودة تواصل بالذكاء الاصطناعي',
+        metadata: { purchaseRequestId: input.purchaseRequestId, isDemo },
+      });
+
       return { executionId: execution.id, draft, isDemo };
     } catch (error) {
       await this.prisma.aIExecution.update({
@@ -265,6 +342,17 @@ export class AiOrchestratorService {
           durationMs: Date.now() - startTime,
           completedAt: new Date(),
         },
+      });
+      await this.auditLog?.record({
+        organizationId,
+        userId,
+        action: 'COMMUNICATION_DRAFT_FAILED',
+        entityType: 'AIExecution',
+        entityId: execution.id,
+        executionId: execution.id,
+        level: 'ERROR',
+        message: 'فشل إنشاء مسودة التواصل بالذكاء الاصطناعي',
+        metadata: { purchaseRequestId: input.purchaseRequestId },
       });
       throw error;
     }

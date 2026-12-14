@@ -25,13 +25,51 @@
   },
   "dashboard": {
     "totalSuppliers": "إجمالي الموردين",
+    "totalSuppliersDesc": "الموردون المعتمدون والمكتشفون",
     "purchaseRequests": "طلبات الشراء",
+    "purchaseRequestsDesc": "طلبات الشراء النشطة والمكتملة",
     "quotations": "عروض الأسعار",
+    "quotationsDesc": "عروض الأسعار المستلمة من الموردين",
     "aiAgents": "تنفيذات الوكلاء",
+    "aiAgentsDesc": "عمليات البحث والتحليل بالذكاء الاصطناعي",
     "automations": "عمليات الأتمتة",
+    "automationsDesc": "عمليات سير العمل المنفذة",
     "recentActivity": "آخر الأنشطة",
     "recentRequests": "أحدث طلبات الشراء",
-    "supplierDistribution": "توزيع الموردين حسب الدولة"
+    "recentAiActivity": "أحدث نشاطات الذكاء الاصطناعي",
+    "supplierDistribution": "توزيع الموردين حسب الدولة",
+    "requestsByStatus": "حالات طلبات الشراء",
+    "refresh": "تحديث",
+    "retry": "إعادة المحاولة",
+    "lastUpdated": "آخر تحديث",
+    "viewAll": "عرض الكل",
+    "notifications": "الإشعارات",
+    "markRead": "تحديد كمقروء",
+    "ranges": {
+      "today": "اليوم",
+      "7d": "7 أيام",
+      "30d": "30 يوماً",
+      "90d": "90 يوماً",
+      "all": "الكل"
+    },
+    "statuses": {
+      "DRAFT": "مسودة",
+      "OPEN": "مفتوح",
+      "RESEARCHING": "قيد البحث",
+      "QUOTED": "تم التسعير",
+      "ANALYZING": "قيد التحليل",
+      "COMPLETED": "مكتمل",
+      "ARCHIVED": "مؤرشف",
+      "PENDING": "قيد الانتظار",
+      "RUNNING": "قيد التشغيل",
+      "FAILED": "فشل",
+      "CANCELLED": "ملغى"
+    },
+    "agentTypes": {
+      "SUPPLIER_RESEARCH": "وكيل البحث عن الموردين",
+      "SUPPLIER_ANALYSIS": "وكيل تحليل الموردين",
+      "COMMUNICATION": "وكيل التواصل"
+    }
   },
   "common": {
     "loading": "جاري التحميل...",
@@ -41,5 +79,133 @@
     "cancel": "إلغاء",
     "search": "بحث...",
     "demoBadge": "بيانات تجريبية"
+  },
+  "suppliers": {
+    "subtitle": "إجمالي الموردين: {count}",
+    "add": "إضافة مورد",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "viewDetails": "عرض التفاصيل",
+    "details": "تفاصيل المورد",
+    "actions": "الإجراءات",
+    "link": "رابط",
+    "searchPlaceholder": "ابحث باسم الشركة أو الدولة أو البريد أو الفئة...",
+    "allStatuses": "جميع الحالات",
+    "filterCountry": "تصفية حسب الدولة...",
+    "pageInfo": "صفحة {page} من {totalPages} (إجمالي {total})",
+    "confirmDeleteTitle": "حذف المورد",
+    "confirmDeleteBody": "هل أنت متأكد من حذف المورد {name}؟",
+    "createdSuccess": "تمت إضافة المورد بنجاح",
+    "updatedSuccess": "تم تحديث بيانات المورد بنجاح",
+    "deletedSuccess": "تم حذف المورد بنجاح",
+    "contacts": "جهات الاتصال",
+    "quotations": "عروض الأسعار",
+    "fields": {
+      "companyName": "اسم الشركة",
+      "country": "الدولة",
+      "productCategory": "الفئة",
+      "email": "البريد الإلكتروني",
+      "phone": "رقم الهاتف",
+      "website": "الموقع الإلكتروني",
+      "status": "الحالة",
+      "source": "المصدر"
+    },
+    "statuses": {
+      "DISCOVERED": "مكتشف",
+      "UNVERIFIED": "غير موثق",
+      "CONTACTED": "تم التواصل",
+      "RESPONDED": "تم الرد",
+      "QUALIFIED": "مؤهل",
+      "REJECTED": "مرفوض"
+    }
+  },
+  "requests": {
+    "subtitle": "إجمالي طلبات الشراء: {count}",
+    "add": "إنشاء طلب شراء",
+    "archive": "أرشفة",
+    "details": "تفاصيل طلب الشراء",
+    "searchPlaceholder": "ابحث بالعنوان أو المنتج أو الفئة...",
+    "allStatuses": "جميع الحالات",
+    "confirmArchiveTitle": "أرشفة طلب الشراء",
+    "confirmArchiveBody": "هل أنت متأكد من أرشفة الطلب \"{title}\"؟",
+    "createdSuccess": "تم إنشاء طلب الشراء بنجاح",
+    "updatedSuccess": "تم تحديث طلب الشراء بنجاح",
+    "archivedSuccess": "تمت أرشفة طلب الشراء بنجاح",
+    "aiTriggeredSuccess": "تم تنفيذ مرحلة الذكاء الاصطناعي بنجاح",
+    "aiWorkflow": "سير عمل الذكاء الاصطناعي للمشتريات",
+    "runResearch": "تشغيل البحث",
+    "runAnalysis": "تشغيل التحليل",
+    "runCommunication": "إنشاء مسودة تواصل",
+    "aiDrafts": "مسودات التواصل الذكية",
+    "fields": {
+      "title": "عنوان الطلب",
+      "productName": "اسم المنتج",
+      "productCategory": "الفئة",
+      "quantity": "الكمية",
+      "unit": "الوحدة",
+      "budget": "الميزانية",
+      "currency": "العملة",
+      "targetCountries": "الدول المستهدفة (مفصولة بفاصلة)",
+      "status": "الحالة"
+    }
+  },
+  "research": {
+    "subtitle": "اكتشاف الموردين بالذكاء الاصطناعي والتحقق من المصادر",
+    "selectRequest": "اختر طلب شراء...",
+    "run": "بدء بحث الموردين",
+    "running": "جاري البحث...",
+    "summary": "ملخص الوكيل",
+    "promote": "ترقية إلى مورد",
+    "promotedSuccess": "تمت إضافة المورد بنجاح",
+    "history": "سجل عمليات البحث"
+  },
+  "analysis": {
+    "subtitle": "مقارنة عروض الأسعار وتقييم مخاطر الموردين",
+    "selectRequest": "اختر طلب شراء لتحليل عروضه...",
+    "run": "تشغيل وكيل التحليل",
+    "running": "جاري التحليل...",
+    "lowestPrice": "أقل سعر",
+    "bestMatch": "أفضل عرض متوازن",
+    "recommendation": "التوصية",
+    "explanation": "التفسير والافتراضات",
+    "riskIndicators": "مؤشرات المخاطر",
+    "missingInfo": "معلومات ناقصة يجب التحقق منها",
+    "history": "سجل التحليلات"
+  },
+  "assistant": {
+    "subtitle": "إنشاء واعتماد مسودات طلبات عروض الأسعار للموردين",
+    "selectRequest": "اختر طلب شراء...",
+    "instructionsPlaceholder": "اكتب تعليماتك لوكيل المراسلات...",
+    "generate": "إنشاء مسودة RFQ",
+    "generating": "جاري إنشاء المسودة...",
+    "copy": "نسخ المسودة",
+    "approve": "اعتماد المسودة",
+    "approved": "تم الاعتماد",
+    "history": "سجل المسودات"
+  },
+  "automation": {
+    "subtitle": "إدارة وتشغيل مسارات عمل المشتريات الذكية",
+    "selectRequest": "طلب الشراء المستهدف",
+    "selectRequestPlaceholder": "اختر طلب شراء...",
+    "status": "الحالة",
+    "trigger": "تشغيل مسار العمل",
+    "running": "جاري التشغيل...",
+    "triggeredSuccess": "تم تنفيذ مسار العمل بنجاح",
+    "history": "سجل التنفيذات"
+  },
+  "activity": {
+    "subtitle": "سجل التدقيق وأحداث النظام على مستوى المؤسسة",
+    "searchPlaceholder": "ابحث بالإجراء أو الكيان أو الرسالة...",
+    "allLevels": "جميع المستويات"
+  },
+  "settings": {
+    "subtitle": "إدارة إعدادات الذكاء الاصطناعي وحالة التكاملات",
+    "aiConfig": "إعدادات الذكاء الاصطناعي وبيئة التشغيل",
+    "aiProvider": "مزود الذكاء الاصطناعي",
+    "aiModel": "النموذج",
+    "demoMode": "تفعيل الوضع التجريبي (Demo Mode)",
+    "savedSuccess": "تم حفظ الإعدادات بنجاح",
+    "configured": "مهيأ ومتصل",
+    "notConfigured": "غير مهيأ (وضع تجريبي)"
   }
 }

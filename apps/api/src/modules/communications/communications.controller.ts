@@ -4,6 +4,7 @@ import { DraftStatus } from '@prisma/client';
 import { AuthGuard } from '../../common/guards/auth.guard';
 import { CurrentUser, RequestUser } from '../../common/decorators/current-user.decorator';
 import { PrismaService } from '../../prisma/prisma.service';
+import { AuditLogService } from '../../common/services/audit-log.service';
 import { EmailService } from '../integrations/email.service';
 
 @ApiTags('Communications')
@@ -14,6 +15,7 @@ export class CommunicationsController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly emailService: EmailService,
+    private readonly auditLog?: AuditLogService,
   ) {}
 
   @Get('drafts')
@@ -40,10 +42,19 @@ export class CommunicationsController {
   async approveDraft(@CurrentUser() user: RequestUser, @Param('id') id: string) {
     const draft = await this.prisma.aIDraft.findFirst({ where: { id, organizationId: user.organizationId } });
     if (!draft) throw new NotFoundException('المسودة غير موجودة');
-    return this.prisma.aIDraft.update({
+    const updated = await this.prisma.aIDraft.update({
       where: { id },
       data: { status: DraftStatus.APPROVED, approvedBy: user.id, approvedAt: new Date() },
     });
+    await this.auditLog?.record({
+      organizationId: user.organizationId,
+      userId: user.id,
+      action: 'DRAFT_APPROVED',
+      entityType: 'AIDraft',
+      entityId: id,
+      message: `تم اعتماد مسودة التواصل: ${updated.subject}`,
+    });
+    return updated;
   }
 
   @Post('drafts/:id/send')
@@ -71,6 +82,14 @@ export class CommunicationsController {
       await this.prisma.aIDraft.update({
         where: { id },
         data: { status: DraftStatus.SENT, sentAt: new Date() },
+      });
+      await this.auditLog?.record({
+        organizationId: user.organizationId,
+        userId: user.id,
+        action: 'DRAFT_SENT',
+        entityType: 'AIDraft',
+        entityId: id,
+        message: `تم إرسال مسودة التواصل: ${draft.subject}`,
       });
     }
     return result;

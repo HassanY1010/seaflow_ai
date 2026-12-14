@@ -28,21 +28,29 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 25000);
 
-  if (!res.ok) {
-    if (res.status === 401 && typeof window !== 'undefined') {
-      clearToken();
-      if (window.location.pathname !== '/login') {
-        window.location.replace('/login');
+  try {
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers,
+      signal: options.signal ?? controller.signal,
+    });
+
+    if (!res.ok) {
+      if (res.status === 401 && typeof window !== 'undefined') {
+        clearToken();
+        if (window.location.pathname !== '/login') {
+          window.location.replace('/login');
+        }
       }
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `API Error: ${res.status}`);
     }
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.message || `API Error: ${res.status}`);
-  }
 
-  return res.json();
+    return res.json();
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }

@@ -25,13 +25,51 @@
   },
   "dashboard": {
     "totalSuppliers": "Total Suppliers",
+    "totalSuppliersDesc": "Verified and discovered seafood suppliers",
     "purchaseRequests": "Purchase Requests",
+    "purchaseRequestsDesc": "Active and completed procurement orders",
     "quotations": "Quotations",
+    "quotationsDesc": "Supplier price quotes received",
     "aiAgents": "AI Executions",
+    "aiAgentsDesc": "Automated research & analysis runs",
     "automations": "Automations",
+    "automationsDesc": "Triggered workflow executions",
     "recentActivity": "Recent Activity",
     "recentRequests": "Recent Purchase Requests",
-    "supplierDistribution": "Suppliers by Country"
+    "recentAiActivity": "Recent AI Activity",
+    "supplierDistribution": "Suppliers by Country",
+    "requestsByStatus": "Purchase Requests by Status",
+    "refresh": "Refresh",
+    "retry": "Retry",
+    "lastUpdated": "Last updated",
+    "viewAll": "View all",
+    "notifications": "Notifications",
+    "markRead": "Mark as read",
+    "ranges": {
+      "today": "Today",
+      "7d": "7D",
+      "30d": "30D",
+      "90d": "90D",
+      "all": "All"
+    },
+    "statuses": {
+      "DRAFT": "Draft",
+      "OPEN": "Open",
+      "RESEARCHING": "Researching",
+      "QUOTED": "Quoted",
+      "ANALYZING": "Analyzing",
+      "COMPLETED": "Completed",
+      "ARCHIVED": "Archived",
+      "PENDING": "Pending",
+      "RUNNING": "Running",
+      "FAILED": "Failed",
+      "CANCELLED": "Cancelled"
+    },
+    "agentTypes": {
+      "SUPPLIER_RESEARCH": "Supplier Research Agent",
+      "SUPPLIER_ANALYSIS": "Supplier Analysis Agent",
+      "COMMUNICATION": "Communication Agent"
+    }
   },
   "common": {
     "loading": "Loading...",
@@ -41,5 +79,133 @@
     "cancel": "Cancel",
     "search": "Search...",
     "demoBadge": "Demo Data"
+  },
+  "suppliers": {
+    "subtitle": "{count} total suppliers",
+    "add": "Add Supplier",
+    "edit": "Edit",
+    "delete": "Delete",
+    "viewDetails": "View Details",
+    "details": "Supplier Details",
+    "actions": "Actions",
+    "link": "Link",
+    "searchPlaceholder": "Search by company, country, email, or category...",
+    "allStatuses": "All Statuses",
+    "filterCountry": "Filter by country...",
+    "pageInfo": "Page {page} of {totalPages} ({total} total)",
+    "confirmDeleteTitle": "Delete Supplier",
+    "confirmDeleteBody": "Are you sure you want to delete {name}?",
+    "createdSuccess": "Supplier created successfully",
+    "updatedSuccess": "Supplier updated successfully",
+    "deletedSuccess": "Supplier deleted successfully",
+    "contacts": "Contacts",
+    "quotations": "Quotations",
+    "fields": {
+      "companyName": "Company Name",
+      "country": "Country",
+      "productCategory": "Category",
+      "email": "Email",
+      "phone": "Phone",
+      "website": "Website",
+      "status": "Status",
+      "source": "Source"
+    },
+    "statuses": {
+      "DISCOVERED": "Discovered",
+      "UNVERIFIED": "Unverified",
+      "CONTACTED": "Contacted",
+      "RESPONDED": "Responded",
+      "QUALIFIED": "Qualified",
+      "REJECTED": "Rejected"
+    }
+  },
+  "requests": {
+    "subtitle": "{count} total purchase requests",
+    "add": "Create Purchase Request",
+    "archive": "Archive",
+    "details": "Purchase Request Details",
+    "searchPlaceholder": "Search by title, product, or category...",
+    "allStatuses": "All Statuses",
+    "confirmArchiveTitle": "Archive Purchase Request",
+    "confirmArchiveBody": "Are you sure you want to archive \"{title}\"?",
+    "createdSuccess": "Purchase request created successfully",
+    "updatedSuccess": "Purchase request updated successfully",
+    "archivedSuccess": "Purchase request archived successfully",
+    "aiTriggeredSuccess": "AI workflow stage executed successfully",
+    "aiWorkflow": "AI Procurement Workflow",
+    "runResearch": "Run Research",
+    "runAnalysis": "Run Analysis",
+    "runCommunication": "Draft Communication",
+    "aiDrafts": "AI Communication Drafts",
+    "fields": {
+      "title": "Title",
+      "productName": "Product Name",
+      "productCategory": "Category",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "budget": "Budget",
+      "currency": "Currency",
+      "targetCountries": "Target Countries (comma-separated)",
+      "status": "Status"
+    }
+  },
+  "research": {
+    "subtitle": "AI-powered supplier discovery and source verification",
+    "selectRequest": "Select a purchase request...",
+    "run": "Start Supplier Research",
+    "running": "Researching...",
+    "summary": "Agent Summary",
+    "promote": "Promote to Supplier",
+    "promotedSuccess": "Supplier promoted successfully",
+    "history": "Research History"
+  },
+  "analysis": {
+    "subtitle": "Compare quotations, pricing, and supplier risks",
+    "selectRequest": "Select a purchase request to analyze...",
+    "run": "Run Analysis Agent",
+    "running": "Analyzing...",
+    "lowestPrice": "Lowest Price",
+    "bestMatch": "Best Balanced Match",
+    "recommendation": "Recommendation",
+    "explanation": "Explanation & Assumptions",
+    "riskIndicators": "Risk Indicators",
+    "missingInfo": "Missing Information",
+    "history": "Analysis History"
+  },
+  "assistant": {
+    "subtitle": "Generate and approve supplier RFQ communication drafts",
+    "selectRequest": "Select a purchase request...",
+    "instructionsPlaceholder": "Enter your instructions for the communication agent...",
+    "generate": "Generate RFQ Draft",
+    "generating": "Generating draft...",
+    "copy": "Copy Draft",
+    "approve": "Approve Draft",
+    "approved": "Approved",
+    "history": "Draft History"
+  },
+  "automation": {
+    "subtitle": "Orchestrate end-to-end procurement workflows",
+    "selectRequest": "Target Purchase Request",
+    "selectRequestPlaceholder": "Select a purchase request...",
+    "status": "Status",
+    "trigger": "Run Workflow",
+    "running": "Running...",
+    "triggeredSuccess": "Workflow executed successfully",
+    "history": "Execution History"
+  },
+  "activity": {
+    "subtitle": "Organization-scoped audit trail and system events",
+    "searchPlaceholder": "Search by action, entity, or message...",
+    "allLevels": "All Levels"
+  },
+  "settings": {
+    "subtitle": "Manage AI provider configuration and integration status",
+    "aiConfig": "AI & Environment Configuration",
+    "aiProvider": "AI Provider",
+    "aiModel": "AI Model",
+    "demoMode": "Enable Demo Mode",
+    "savedSuccess": "Settings saved successfully",
+    "configured": "Configured & Connected",
+    "notConfigured": "Not Configured (Demo Fallback)"
   }
 }

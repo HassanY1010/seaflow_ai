@@ -4,6 +4,7 @@ import { ExecutionStatus } from '@prisma/client';
 import { AuthGuard } from '../../common/guards/auth.guard';
 import { CurrentUser, RequestUser } from '../../common/decorators/current-user.decorator';
 import { PrismaService } from '../../prisma/prisma.service';
+import { AuditLogService } from '../../common/services/audit-log.service';
 import { AiOrchestratorService } from '../ai/ai-orchestrator.service';
 import { N8nService } from '../integrations/n8n.service';
 
@@ -23,6 +24,7 @@ export class AutomationController {
     private readonly prisma: PrismaService,
     private readonly n8n: N8nService,
     private readonly aiOrchestrator: AiOrchestratorService,
+    private readonly auditLog?: AuditLogService,
   ) {}
 
   @Get('workflows')
@@ -116,6 +118,17 @@ export class AutomationController {
         },
       });
 
+      await this.auditLog?.record({
+        organizationId: user.organizationId,
+        userId: user.id,
+        action: 'WORKFLOW_COMPLETED',
+        entityType: 'WorkflowExecution',
+        entityId: execution.id,
+        executionId: execution.id,
+        message: `اكتمل مسار العمل: ${id}`,
+        metadata: { purchaseRequestId },
+      });
+
       return {
         execution: completed,
         triggered: true,
@@ -132,6 +145,17 @@ export class AutomationController {
           errorMessage,
           completedAt: new Date(),
         },
+      });
+      await this.auditLog?.record({
+        organizationId: user.organizationId,
+        userId: user.id,
+        action: 'WORKFLOW_FAILED',
+        entityType: 'WorkflowExecution',
+        entityId: execution.id,
+        executionId: execution.id,
+        level: 'ERROR',
+        message: `فشل مسار العمل: ${id}`,
+        metadata: { purchaseRequestId, errorMessage },
       });
       throw err;
     }

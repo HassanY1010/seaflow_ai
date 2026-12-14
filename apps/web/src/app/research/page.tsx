@@ -33,7 +33,7 @@ export default function ResearchPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <h2 className="text-xl font-bold text-navy">بحث الموردين بالذكاء الاصطناعي (Tavily)</h2>
+        <h2 className="text-xl font-bold text-navy">بحث الموردين بالذكاء الاصطناعي (Exa)</h2>
 
         <div className="bg-surface p-5 rounded-xl border border-gray-200 flex flex-wrap items-center gap-4">
           <select

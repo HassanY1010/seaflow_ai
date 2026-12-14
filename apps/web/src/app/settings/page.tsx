@@ -6,7 +6,7 @@ import { apiFetch } from '@/lib/api';
 
 interface IntegrationsStatus {
   ai: { provider: string; model: string; configured: boolean };
-  tavily: { configured: boolean };
+  exa: { configured: boolean };
   n8n: { configured: boolean };
   email: { configured: boolean };
 }
@@ -19,7 +19,7 @@ export default function SettingsPage() {
 
   const items = [
     { name: `مزود الذكاء الاصطناعي (${status?.ai.provider || 'openai'} / ${status?.ai.model || 'gpt-4o-mini'})`, ok: status?.ai.configured },
-    { name: 'Tavily Search API', ok: status?.tavily.configured },
+    { name: 'Exa Search API', ok: status?.exa?.configured },
     { name: 'n8n Automation Webhooks', ok: status?.n8n.configured },
     { name: 'Email Provider', ok: status?.email.configured },
   ];

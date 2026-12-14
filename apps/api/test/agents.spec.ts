@@ -15,7 +15,7 @@ import { AiProviderService } from '../src/modules/integrations/ai-provider.servi
 import { SupplierResearchAgent } from '../src/modules/ai/agents/supplier-research.agent';
 import { SupplierAnalysisAgent } from '../src/modules/ai/agents/supplier-analysis.agent';
 import { CommunicationAgent } from '../src/modules/ai/agents/communication.agent';
-import { TavilyService } from '../src/modules/integrations/tavily.service';
+import { ExaService } from '../src/modules/integrations/exa.service';
 
 describe('Prompt Engineering & Zod Schemas', () => {
   it('builds supplier research prompt with untrusted data guard', () => {
@@ -93,8 +93,8 @@ describe('Prompt Engineering & Zod Schemas', () => {
 describe('AI Provider & Agents (Demo Mode)', () => {
   it('detects unconfigured provider and falls back safely', async () => {
     const provider = new AiProviderService();
-    const tavily = new TavilyService();
-    const researchAgent = new SupplierResearchAgent(provider, tavily);
+    const exa = new ExaService();
+    const researchAgent = new SupplierResearchAgent(provider, exa);
     const analysisAgent = new SupplierAnalysisAgent(provider);
     const commAgent = new CommunicationAgent(provider);
 

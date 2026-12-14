@@ -33,7 +33,7 @@ export function buildSupplierResearchPrompt(input: {
   return `${SHARED_SYSTEM_RULES}
 
 AGENT IDENTITY: Supplier Research Agent (v${SUPPLIER_RESEARCH_PROMPT_VERSION})
-OBJECTIVE: Extract and structure international seafood suppliers from the provided Tavily search results.
+OBJECTIVE: Extract and structure international seafood suppliers from the provided web search results.
 INPUT REQUEST:
 - Product: ${input.productName}
 - Quantity: ${input.quantity} ${input.unit}

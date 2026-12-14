@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AiProviderService } from '../../integrations/ai-provider.service';
-import { TavilyService } from '../../integrations/tavily.service';
+import { ExaService } from '../../integrations/exa.service';
 import {
   buildSupplierResearchPrompt,
   SUPPLIER_RESEARCH_PROMPT_VERSION,
@@ -14,7 +14,7 @@ export class SupplierResearchAgent {
 
   constructor(
     private readonly aiProvider: AiProviderService,
-    private readonly tavily: TavilyService,
+    private readonly exa: ExaService,
   ) {}
 
   async run(input: {
@@ -28,11 +28,11 @@ export class SupplierResearchAgent {
     );
 
     const allResults: unknown[] = [];
-    let tavilyDemo = false;
+    let searchDemo = false;
 
     for (const q of queries.slice(0, 3)) {
-      const res = await this.tavily.searchSuppliers(q, 4);
-      if (res.isDemo) tavilyDemo = true;
+      const res = await this.exa.searchSuppliers(q, 4);
+      if (res.isDemo) searchDemo = true;
       allResults.push(...res.results);
     }
 
@@ -71,6 +71,6 @@ export class SupplierResearchAgent {
     const output = await structuredModel.invoke(prompt);
     const validated = SupplierResearchOutputSchema.parse(output);
 
-    return { output: validated, isDemo: tavilyDemo, queries };
+    return { output: validated, isDemo: searchDemo, queries };
   }
 }

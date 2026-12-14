@@ -6,7 +6,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser, RequestUser } from '../../common/decorators/current-user.decorator';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AiProviderService } from '../integrations/ai-provider.service';
-import { TavilyService } from '../integrations/tavily.service';
+import { ExaService } from '../integrations/exa.service';
 import { N8nService } from '../integrations/n8n.service';
 import { EmailService } from '../integrations/email.service';
 
@@ -18,7 +18,7 @@ export class SettingsController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly aiProvider: AiProviderService,
-    private readonly tavily: TavilyService,
+    private readonly exa: ExaService,
     private readonly n8n: N8nService,
     private readonly email: EmailService,
   ) {}
@@ -57,7 +57,7 @@ export class SettingsController {
     const ai = this.aiProvider.getActiveConfig();
     return {
       ai: { provider: ai.provider, model: ai.model, configured: ai.isConfigured },
-      tavily: { configured: this.tavily.isConfigured() },
+      exa: { configured: this.exa.isConfigured() },
       n8n: { configured: this.n8n.isConfigured() },
       email: { configured: this.email.isConfigured() },
     };

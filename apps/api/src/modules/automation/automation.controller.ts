@@ -1,10 +1,18 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ExecutionStatus } from '@prisma/client';
 import { AuthGuard } from '../../common/guards/auth.guard';
 import { CurrentUser, RequestUser } from '../../common/decorators/current-user.decorator';
 import { PrismaService } from '../../prisma/prisma.service';
+import { AiOrchestratorService } from '../ai/ai-orchestrator.service';
 import { N8nService } from '../integrations/n8n.service';
+
+interface WorkflowStepResult {
+  step: 'research' | 'analysis' | 'communication_draft';
+  status: 'COMPLETED' | 'FAILED';
+  executionId?: string;
+  error?: string;
+}
 
 @ApiTags('Automation')
 @ApiBearerAuth()
@@ -14,6 +22,7 @@ export class AutomationController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly n8n: N8nService,
+    private readonly aiOrchestrator: AiOrchestratorService,
   ) {}
 
   @Get('workflows')
@@ -34,26 +43,98 @@ export class AutomationController {
     @Param('id') id: string,
     @Body() body: { purchaseRequestId?: string },
   ) {
+    if (id !== 'procurement-full-flow') {
+      throw new NotFoundException('مسار العمل غير موجود');
+    }
+    if (!body?.purchaseRequestId?.trim()) {
+      throw new BadRequestException('purchaseRequestId مطلوب لتشغيل سير العمل');
+    }
+
+    const purchaseRequestId = body.purchaseRequestId.trim();
     const idempotencyKey = `${id}-${user.organizationId}-${Date.now()}`;
-    const result = await this.n8n.triggerWebhook(
-      id,
-      { organizationId: user.organizationId, purchaseRequestId: body.purchaseRequestId },
-      idempotencyKey,
-    );
 
     const execution = await this.prisma.workflowExecution.create({
       data: {
         organizationId: user.organizationId,
-        purchaseRequestId: body.purchaseRequestId,
+        purchaseRequestId,
         workflowName: id,
         idempotencyKey,
-        status: ExecutionStatus.COMPLETED,
-        triggerSource: result.fallback ? 'BACKEND_FALLBACK' : 'N8N_WEBHOOK',
-        completedAt: new Date(),
+        status: ExecutionStatus.RUNNING,
+        triggerSource: 'BACKEND_ORCHESTRATION',
+        steps: [],
       },
     });
 
-    return { execution, ...result };
+    const steps: WorkflowStepResult[] = [];
+    const pipeline: Array<{
+      step: WorkflowStepResult['step'];
+      run: () => Promise<{ execution?: { id?: string } } | unknown>;
+    }> = [
+      {
+        step: 'research',
+        run: () => this.aiOrchestrator.runResearchAgent(user.organizationId, user.id, purchaseRequestId),
+      },
+      {
+        step: 'analysis',
+        run: () => this.aiOrchestrator.runAnalysisAgent(user.organizationId, user.id, purchaseRequestId),
+      },
+      {
+        step: 'communication_draft',
+        run: () =>
+          this.aiOrchestrator.runCommunicationAgent(user.organizationId, user.id, {
+            purchaseRequestId,
+          }),
+      },
+    ];
+
+    try {
+      for (const item of pipeline) {
+        try {
+          const res = (await item.run()) as { execution?: { id?: string } } | undefined;
+          steps.push({
+            step: item.step,
+            status: 'COMPLETED',
+            executionId: res?.execution?.id,
+          });
+        } catch (err) {
+          const message = err instanceof Error ? err.message : 'Step execution failed';
+          steps.push({
+            step: item.step,
+            status: 'FAILED',
+            error: message,
+          });
+          throw err;
+        }
+      }
+
+      const completed = await this.prisma.workflowExecution.update({
+        where: { id: execution.id },
+        data: {
+          status: ExecutionStatus.COMPLETED,
+          steps: steps as unknown as object,
+          completedAt: new Date(),
+        },
+      });
+
+      return {
+        execution: completed,
+        triggered: true,
+        fallback: true,
+        message: 'تم تنفيذ مسار العمل الكامل عبر النظام الخلفي بنجاح',
+      };
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Workflow orchestration failed';
+      await this.prisma.workflowExecution.update({
+        where: { id: execution.id },
+        data: {
+          status: ExecutionStatus.FAILED,
+          steps: steps as unknown as object,
+          errorMessage,
+          completedAt: new Date(),
+        },
+      });
+      throw err;
+    }
   }
 
   @Get('executions')

@@ -101,3 +101,5 @@ services:
         value: 1
       - key: N8N_TEMPLATES_ENABLED
         value: false
+      - key: N8N_PUBLIC_API_DISABLED
+        value: true

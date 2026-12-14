@@ -34,6 +34,12 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   });
 
   if (!res.ok) {
+    if (res.status === 401 && typeof window !== 'undefined') {
+      clearToken();
+      if (window.location.pathname !== '/login') {
+        window.location.replace('/login');
+      }
+    }
     const err = await res.json().catch(() => ({}));
     throw new Error(err.message || `API Error: ${res.status}`);
   }

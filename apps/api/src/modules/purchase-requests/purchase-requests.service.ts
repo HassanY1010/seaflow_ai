@@ -25,6 +25,7 @@ export class PurchaseRequestsService {
           select: { quotations: true, researches: true, aiDrafts: true },
         },
       },
+      take: 100,
     });
   }
 

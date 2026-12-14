@@ -19,8 +19,8 @@ import {
   Globe,
   Anchor,
 } from 'lucide-react';
-import { useState } from 'react';
-import { clearToken } from '@/lib/api';
+import { useEffect, useState } from 'react';
+import { clearToken, getToken } from '@/lib/api';
 
 const navItems = [
   { href: '/', key: 'dashboard', icon: LayoutDashboard },
@@ -41,6 +41,19 @@ export function AppShell({ children, isDemo = true }: { children: React.ReactNod
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+
+  useEffect(() => {
+    if (!getToken() && pathname !== '/login') {
+      router.replace('/login');
+      return;
+    }
+    setAuthChecked(true);
+  }, [pathname, router]);
+
+  if (!authChecked && pathname !== '/login') {
+    return null;
+  }
 
   const toggleLocale = () => {
     const next = locale === 'ar' ? 'en' : 'ar';

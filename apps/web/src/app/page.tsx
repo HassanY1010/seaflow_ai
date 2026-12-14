@@ -1,11 +1,16 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { AppShell } from '@/components/AppShell';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, getToken } from '@/lib/api';
 import { Users, ShoppingCart, FileText, Bot, Workflow } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+
+const SuppliersChart = dynamic(
+  () => import('@/components/SuppliersChart').then((m) => m.SuppliersChart),
+  { ssr: false, loading: () => <div className="h-[240px] animate-pulse bg-gray-100 rounded-lg" /> },
+);
 
 interface DashboardOverview {
   metrics: {
@@ -24,6 +29,7 @@ export default function DashboardPage() {
   const { data, isLoading, error } = useQuery({
     queryKey: ['dashboard-overview'],
     queryFn: () => apiFetch<DashboardOverview>('/dashboard/overview'),
+    enabled: Boolean(getToken()),
   });
 
   const cards = [
@@ -39,7 +45,13 @@ export default function DashboardPage() {
       <div className="space-y-6">
         <h2 className="text-xl font-bold text-navy">{t('nav.dashboard')}</h2>
 
-        {isLoading && <div className="p-8 text-center text-muted">{t('common.loading')}</div>}
+        {isLoading && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="bg-surface p-4 rounded-xl border border-gray-200 h-20 animate-pulse" />
+            ))}
+          </div>
+        )}
         {error && (
           <div className="p-4 rounded-lg bg-danger/10 text-danger text-sm">
             {t('common.error')} — {(error as Error).message}
@@ -68,14 +80,7 @@ export default function DashboardPage() {
             <h3 className="font-semibold text-navy mb-4">{t('dashboard.supplierDistribution')}</h3>
             <div className="h-64">
               {data?.suppliersByCountry?.length ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={data.suppliersByCountry}>
-                    <XAxis dataKey="country" />
-                    <YAxis />
-                    <Tooltip />
-                    <Bar dataKey="count" fill="#1769AA" radius={[6, 6, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+                <SuppliersChart data={data.suppliersByCountry} />
               ) : (
                 <div className="h-full flex items-center justify-center text-sm text-muted">{t('common.empty')}</div>
               )}

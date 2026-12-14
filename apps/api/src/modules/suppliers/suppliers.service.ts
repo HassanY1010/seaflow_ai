@@ -28,6 +28,7 @@ export class SuppliersService {
       where,
       orderBy: { createdAt: 'desc' },
       include: { contacts: true },
+      take: 100,
     });
   }
 

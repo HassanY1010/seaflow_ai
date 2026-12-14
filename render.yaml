@@ -95,3 +95,9 @@ services:
         value: false
       - key: N8N_PERSONALIZATION_ENABLED
         value: false
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=320
+      - key: N8N_RUNNERS_MAX_CONCURRENCY
+        value: 1
+      - key: N8N_TEMPLATES_ENABLED
+        value: false
